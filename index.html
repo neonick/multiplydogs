@@ -25,8 +25,8 @@
     </header>
     <div class="mascot" id="mascot"></div>
     <h1 id="home-title">Пёсики ×</h1>
-    <p class="subtitle" id="home-sub">Кто-то плюшевый ждёт твоего первого примера!</p>
-    <button class="btn btn-huge" id="btn-walk">🐾 Гулять!</button>
+    <p class="subtitle" id="home-sub">Где-то спрятались 20 плюшевых щенков. Решай примеры — найдёшь их всех!</p>
+    <button class="btn btn-huge" id="btn-walk">🔎 Искать щенков!</button>
     <div class="homerow">
       <button class="btn btn-soft" id="btn-collection">Коллекция</button>
       <button class="btn btn-soft" id="btn-parents">Родителям</button>
@@ -48,14 +48,15 @@
 
   <!-- ЭКРАН: ИТОГ ПРОГУЛКИ -->
   <section class="screen" id="screen-summary">
-    <h2 class="summary-title">Прогулка окончена! 🐾</h2>
+    <h2 class="summary-title">Экспедиция завершена! 🔎</h2>
     <div class="summary-card">
+      <p id="summary-praise" class="praise"></p>
       <div class="summary-mascot" id="summary-dog"></div>
       <p id="summary-text"></p>
       <p class="bigline" id="summary-bones"></p>
       <p class="dimline" id="summary-mastered"></p>
     </div>
-    <button class="btn btn-huge" id="btn-again">🐾 Ещё прогулку!</button>
+    <button class="btn btn-huge" id="btn-again">🔎 Ещё экспедицию!</button>
     <button class="btn btn-soft" id="btn-home-from-summary">Домой</button>
   </section>
 
@@ -104,6 +105,7 @@
 <!-- ОВЕРЛЕЙ: ЦЕРЕМОНИЯ ОТКРЫТИЯ ЩЕНКА -->
 <div class="overlay hidden" id="overlay-unlock">
   <div class="unlock-card">
+    <p class="unlock-found">Ты нашла щенка! 🎉</p>
     <div class="rarity" id="unlock-rarity"></div>
     <div class="unlock-dog" id="unlock-dog"></div>
     <h2 id="unlock-name"></h2>

@@ -7,6 +7,11 @@ import { burst, burstAt, rain } from './confetti.js';
 
 const $ = (sel) => document.querySelector(sel);
 
+const KID_NAME = 'Вера';
+const PRAISE = ['Умница!', 'Так держать!', 'Отлично!', 'Супер!', 'Вот это да!', 'Ты молодец!', 'Класс!', 'Гениально!', 'Верно!'];
+const ENCOURAGE = ['У тебя всё получится!', 'Почти! Ищем дальше.', 'Смелее! Ошибки — часть квеста.', 'Ничего страшного, попробуем ещё!'];
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
 function show(id) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   $(`#screen-${id}`).classList.add('active');
@@ -54,12 +59,12 @@ function renderHome() {
   if (unlocked.length) {
     const last = unlocked[unlocked.length - 1];
     $('#mascot').innerHTML = dogSVG(last);
-    $('#home-title').textContent = `${last.name} ждёт прогулки!`;
-    $('#home-sub').textContent = `Выучено фактов: ${mastered} из 100`;
+    $('#home-title').textContent = `${KID_NAME}, ${last.name} ждёт экспедиции!`;
+    $('#home-sub').textContent = `Найдено примеров: ${mastered} из 100`;
   } else {
     $('#mascot').innerHTML = giftBoxSVG();
     $('#home-title').textContent = 'Пёсики ×';
-    $('#home-sub').textContent = 'Кто-то плюшевый ждёт твоего первого примера!';
+    $('#home-sub').textContent = 'Где-то спрятались 20 плюшевых щенков. Решай примеры — найдёшь их всех!';
   }
 }
 
@@ -123,12 +128,15 @@ function onAnswer(btn, value) {
   const correct = value === right;
   const ev = answer(currentId, correct);
 
+  const fb = $('#feedback');
   if (correct) {
     roundStats.correct += 1;
     btn.classList.add('good');
     sfx.correct();
     burstAt(btn, 18);
     floatBone(btn);
+    fb.textContent = pick(PRAISE);
+    fb.className = 'feedback praise-good';
   } else {
     roundStats.wrong += 1;
     btn.classList.add('bad');
@@ -136,14 +144,15 @@ function onAnswer(btn, value) {
       if (Number(x.dataset.v) === right) x.classList.add('good');
     }
     sfx.wrong();
-    const fb = $('#feedback');
-    fb.textContent = `${a} × ${b} = ${right}. Ничего, скоро запомнишь!`;
-    fb.classList.remove('hidden');
-    queue.push(currentId); // факт повторится в этой же прогулке
+    fb.textContent = `${a} × ${b} = ${right}. ${pick(ENCOURAGE)}`;
+    fb.className = 'feedback';
+    queue.push(currentId); // факт повторится в этой же экспедиции
   }
+  fb.classList.remove('hidden');
 
   if (ev.justMastered) {
     roundStats.masteredNow += 1;
+    toast(`${KID_NAME}, ты умница! Пример выучен +2 🦴`);
     const after = unlockedCount(masteredCount());
     const before = unlockedCount(masteredCount() - 1);
     for (let i = before; i < after; i++) pendingUnlocks.push(i);
@@ -202,12 +211,12 @@ $('#btn-unlock-ok').addEventListener('click', () => {
 });
 
 // ---------- ИТОГ ПРОГУЛКИ ----------
-function pluralFacts(n) {
+function pluralExamples(n) {
   const m10 = n % 10;
   const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return 'факт';
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'факта';
-  return 'фактов';
+  if (m10 === 1 && m100 !== 11) return 'пример';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'примера';
+  return 'примеров';
 }
 
 function endRound() {
@@ -216,13 +225,19 @@ function endRound() {
   const last = DOGS.slice(0, unlockedCount(mastered)).pop();
   $('#summary-dog').innerHTML = last ? dogSVG(last) : giftBoxSVG();
   const total = roundStats.correct + roundStats.wrong;
+  const share = total ? roundStats.correct / total : 1;
+  $('#summary-praise').textContent = share >= 0.8
+    ? `${KID_NAME}, ты умница! Отличная экспедиция!`
+    : share >= 0.5
+      ? `Хороший поиск, ${KID_NAME}! Дальше будет ещё легче.`
+      : `${KID_NAME}, не сдавайся! У тебя всё получится!`;
   let text = `${roundStats.correct} из ${total} верно`;
-  if (roundStats.masteredNow) text += ` • выучено фактов: ${roundStats.masteredNow}`;
+  if (roundStats.masteredNow) text += ` • выучено примеров: ${roundStats.masteredNow}`;
   $('#summary-text').textContent = text;
   $('#summary-bones').textContent = `+${S().bones - roundStats.bonesStart} 🦴`;
   $('#summary-mastered').textContent = nd
-    ? `До щенка по имени ${nd.dog.name} осталось выучить ${nd.left} ${pluralFacts(nd.left)}`
-    : 'Все щенки собраны! Ты невероятный человек. 🏆';
+    ? `До щенка по имени ${nd.dog.name} осталось найти ${nd.left} ${pluralExamples(nd.left)}`
+    : 'Все щенки найдены! Ты невероятный человек. 🏆';
   show('summary');
 }
 
@@ -236,7 +251,7 @@ function renderCollection() {
       if (open) {
         return `<button class="shelf-cell open" data-i="${i}">${dogSVG(d)}<span class="shelf-name">${d.name}</span></button>`;
       }
-      return `<button class="shelf-cell locked" data-i="${i}">${dogSVG(d, { locked: true })}<span class="shelf-name">ещё ${THRESHOLDS[i] - mastered}</span></button>`;
+      return `<button class="shelf-cell locked" data-i="${i}">${dogSVG(d, { locked: true })}<span class="shelf-name">найди ещё ${THRESHOLDS[i] - mastered}</span></button>`;
     })
     .join('');
   $('#shelf').querySelectorAll('.shelf-cell').forEach((cell) => {
