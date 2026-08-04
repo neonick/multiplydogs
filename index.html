@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b57">
+<meta name="description" content="Учим таблицу умножения с плюшевыми собаками Douglas — без таймера и давления.">
+<title>Пёсики × — таблица умножения</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<main id="app">
+
+  <!-- ЭКРАН: ДОМ -->
+  <section class="screen active" id="screen-home">
+    <header class="topbar">
+      <div class="chip" id="chip-bones">🦴 0</div>
+      <div class="chip" id="chip-dogs">🐶 0/20</div>
+      <div class="chip" id="chip-streak">🔥 0</div>
+    </header>
+    <div class="mascot" id="mascot"></div>
+    <h1 id="home-title">Пёсики ×</h1>
+    <p class="subtitle" id="home-sub">Кто-то плюшевый ждёт твоего первого примера!</p>
+    <button class="btn btn-huge" id="btn-walk">🐾 Гулять!</button>
+    <div class="homerow">
+      <button class="btn btn-soft" id="btn-collection">Коллекция</button>
+      <button class="btn btn-soft" id="btn-parents">Родителям</button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН: РАУНД -->
+  <section class="screen" id="screen-round">
+    <header class="topbar">
+      <button class="btn btn-soft btn-small" id="btn-leave">← Домой</button>
+      <div class="dots" id="round-dots"></div>
+      <div class="chip" id="chip-bones-round">🦴 0</div>
+    </header>
+    <div class="question" id="question">6 × 7 = ?</div>
+    <div class="options" id="options"></div>
+    <button class="btn btn-soft btn-small" id="btn-hint">💡 Убрать два неверных — 3 🦴</button>
+    <div class="feedback hidden" id="feedback"></div>
+  </section>
+
+  <!-- ЭКРАН: ИТОГ ПРОГУЛКИ -->
+  <section class="screen" id="screen-summary">
+    <h2 class="summary-title">Прогулка окончена! 🐾</h2>
+    <div class="summary-card">
+      <div class="summary-mascot" id="summary-dog"></div>
+      <p id="summary-text"></p>
+      <p class="bigline" id="summary-bones"></p>
+      <p class="dimline" id="summary-mastered"></p>
+    </div>
+    <button class="btn btn-huge" id="btn-again">🐾 Ещё прогулку!</button>
+    <button class="btn btn-soft" id="btn-home-from-summary">Домой</button>
+  </section>
+
+  <!-- ЭКРАН: КОЛЛЕКЦИЯ -->
+  <section class="screen" id="screen-collection">
+    <header class="topbar">
+      <button class="btn btn-soft btn-small" id="btn-coll-back">← Домой</button>
+      <h2>Коллекция</h2>
+      <div class="chip" id="chip-dogs-coll">🐶 0/20</div>
+    </header>
+    <div class="shelf" id="shelf"></div>
+  </section>
+
+  <!-- ЭКРАН: РОДИТЕЛЯМ -->
+  <section class="screen" id="screen-parents">
+    <header class="topbar">
+      <button class="btn btn-soft btn-small" id="btn-par-back">← Домой</button>
+      <h2>Родителям</h2>
+      <span class="topbar-spacer"></span>
+    </header>
+
+    <div id="pin-gate">
+      <p class="subtitle">PIN по умолчанию: 1234</p>
+      <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+      <div class="numpad" id="numpad"></div>
+    </div>
+
+    <div id="parents-content" class="hidden">
+      <div class="stats-grid" id="stats-grid"></div>
+      <h3>Теплокарта 10×10</h3>
+      <div class="heatmap-wrap"><table class="heatmap" id="heatmap"></table></div>
+      <div class="legend">
+        <span><span class="lg lg-new"></span> новое</span>
+        <span><span class="lg lg-learn"></span> учим</span>
+        <span><span class="lg lg-master"></span> выучено</span>
+      </div>
+      <p id="fact-detail" class="fact-detail">Нажми на клетку — покажу детали.</p>
+      <div class="settings">
+        <label class="row"><span>Звук</span><input type="checkbox" id="toggle-sound" checked></label>
+        <button class="btn btn-danger" id="btn-reset">Сбросить прогресс</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ОВЕРЛЕЙ: ЦЕРЕМОНИЯ ОТКРЫТИЯ ЩЕНКА -->
+<div class="overlay hidden" id="overlay-unlock">
+  <div class="unlock-card">
+    <div class="rarity" id="unlock-rarity"></div>
+    <div class="unlock-dog" id="unlock-dog"></div>
+    <h2 id="unlock-name"></h2>
+    <p id="unlock-fact"></p>
+    <button class="btn btn-huge" id="btn-unlock-ok">Ура! 🎉</button>
+  </div>
+</div>
+
+<!-- ОВЕРЛЕЙ: КАРТОЧКА СОБАКИ -->
+<div class="overlay hidden" id="overlay-dogcard">
+  <div class="dogcard">
+    <div class="rarity" id="card-rarity"></div>
+    <div class="card-dog" id="card-dog"></div>
+    <h2 id="card-name"></h2>
+    <p id="card-fact"></p>
+    <button class="btn btn-huge" id="btn-hug">🤗 Обнять</button>
+    <button class="btn btn-soft" id="btn-card-close">Закрыть</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
