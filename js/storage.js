@@ -11,7 +11,7 @@ const defaults = () => ({
   lastActiveDate: null,
   celebrated: [],
   settings: { sound: true },
-  pin: '1234',
+  pin: '3010',
   startedAt: Date.now(),
 });
 

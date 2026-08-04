@@ -27,13 +27,22 @@ export function masteredCount() {
   return ALL.reduce((n, id) => n + (fact(id).mastered ? 1 : 0), 0);
 }
 
+// Раскладка «чётные индексы, потом нечётные» — без соседних дублей,
+// если самый частый факт встречается не больше ceil(n/2) раз.
 function noAdjacents(q) {
-  for (let i = 1; i < q.length; i++) {
-    if (q[i] !== q[i - 1]) continue;
-    const j = q.findIndex((x, k) => k > i && x !== q[i - 1]);
-    if (j > 0) [q[i], q[j]] = [q[j], q[i]];
+  const counts = new Map();
+  for (const x of q) counts.set(x, (counts.get(x) || 0) + 1);
+  const items = shuffle([...counts.entries()]).sort((a, b) => b[1] - a[1]);
+  const res = new Array(q.length);
+  let i = 0;
+  for (const [val, c] of items) {
+    for (let k = 0; k < c; k++) {
+      if (i >= q.length) i = 1;
+      res[i] = val;
+      i += 2;
+    }
   }
-  return q;
+  return res;
 }
 
 export function buildRound(size = ROUND_SIZE) {
@@ -44,18 +53,21 @@ export function buildRound(size = ROUND_SIZE) {
   const unseen = INTRO_ORDER.filter((id) => fact(id).seen === 0);
   const mastered = shuffle(ALL.filter((id) => fact(id).mastered));
 
-  const q = [];
   if (!learn.length && !mastered.length) {
     // Самая первая прогулка: 3 новых факта по 3 раза — первый щенок достижим сразу
+    const q = [];
     for (const id of unseen.slice(0, 3)) q.push(id, id, id);
-    return noAdjacents(shuffle(q)).slice(0, size);
+    return noAdjacents(q).slice(0, size);
   }
+
   const fresh = unseen.slice(0, learn.length ? 2 : 4);
-  q.push(...learn, ...fresh);
-  q.push(...mastered.slice(0, Math.max(0, size - q.length)));
-  let i = 0;
-  while (q.length < size && learn.length) q.push(learn[i++ % learn.length]);
-  return noAdjacents(shuffle(q)).slice(0, size);
+  const q = [...learn, ...fresh];
+  // дозаполнение: сначала выученные, потом по одному повтору изучаемых
+  // (прогулка может выйти короче 8 — лучше короче, чем долбить одно и то же)
+  const pool = [...mastered, ...shuffle(learn)];
+  let pi = 0;
+  while (q.length < size && pi < pool.length) q.push(pool[pi++]);
+  return noAdjacents(q).slice(0, size);
 }
 
 export function answer(id, correct) {
